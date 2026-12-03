@@ -41,9 +41,13 @@ end
 -- Collection can filter specific files and directories from users.
 function tests.test_collects_specific_user_tests()
     local something_test = require "tests.demo.something_test"
+    local other_test = require "tests.demo.other_test"
     local another_test = require "tests.demo.subdir.another_test"
     local config = {
-        tests = {"tests/demo/subdir", "tests/demo/something_test.lua::test_foo"},
+        tests = {
+            "tests/demo/subdir", "tests/demo/something_test.lua::test_foo",
+            "tests/demo/other_test.lua"
+        },
         tests_dir = "tests/demo",
         test_file_pattern = ".+_test%.lua"
     }
@@ -54,9 +58,13 @@ function tests.test_collects_specific_user_tests()
     local test_modules = collection.collect(config, reporter)
 
     assert.is_same({
-        meta = {total_tests = 2},
+        meta = {total_tests = 3},
         ["tests/demo/something_test.lua"] = {
             module = {test_foo = something_test.test_foo},
+            tests = {"test_foo"}
+        },
+        ["tests/demo/other_test.lua"] = {
+            module = {test_foo = other_test.test_foo},
             tests = {"test_foo"}
         },
         ["tests/demo/subdir/another_test.lua"] = {
