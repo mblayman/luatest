@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+* Support Lua 5.5, including compatible dependency versions and CI coverage.
+
 ## v0.3 - 2025-11-11
 
 * Fix failure reporting to show test failure counts instead of test file counts.

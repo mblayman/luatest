@@ -198,8 +198,8 @@ local function collect(config, reporter)
             total_tests = total_tests + tests_count
         end
         for test_path, test_meta in pairs(tests_map.files) do
-            test_path = path.join(cwd, test_path)
-            local tests_count = collect_file(reporter, test_path, test_meta,
+            local filepath = path.join(cwd, test_path)
+            local tests_count = collect_file(reporter, filepath, test_meta,
                                              cwd, test_modules)
             total_tests = total_tests + tests_count
         end

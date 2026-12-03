@@ -30,6 +30,8 @@ tests/test_reporter.lua ................
 
 ## Install
 
+luatest is tested on Lua 5.4 and 5.5.
+
 ```bash
 luarocks install luatest
 ```

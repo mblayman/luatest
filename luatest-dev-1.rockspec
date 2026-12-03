@@ -12,15 +12,15 @@ description = {
 }
 
 dependencies = {
-    "lua >= 5.1, < 5.5", -- Only testing against 5.4
+    "lua >= 5.1, < 5.6", -- Testing against 5.4 and 5.5
     "ansicolors", -- For colors in the output
-    "argparse", -- For parsing command line arguments
+    "argparse >= 0.7.2", -- For parsing command line arguments
     "inspect", -- Debugging only
     "lua-toml", -- For configuration file support
     "luassert", -- The assertions that tests should use
-    "luacov", -- For collection test coverage metrics
+    "luacov >= 0.17.0", -- For collection test coverage metrics
     "luacov-reporter-lcov", -- Report coverage data in lcov format
-    "penlight" -- Utilities used throughout the library
+    "penlight >= 1.15.0" -- Utilities used throughout the library
 }
 
 build = {type = "builtin", install = {bin = {"bin/luatest"}}}
