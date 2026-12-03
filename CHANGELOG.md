@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4 - 2026-12-02
 
 * Support Lua 5.5, including compatible dependency versions and CI coverage.
 
