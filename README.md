@@ -141,13 +141,80 @@ return tests
 
 ## Making releases
 
-These are notes to help me remember how to cut a release for LuaRocks.
+The commands below use release `0.4` as an example. Replace it with the
+version being released throughout. The rock version is `0.4-1`, and the
+Git tag is `v0.4`.
 
-```
-luarocks new_version luatest-dev-1.rockspec <new version like 0.2>
-# Upload expects branch name of v0.1 format
-git tag -a v0.2 -m 0.2
-# The upload command will build a source rock locally.
-# Example
-luarocks upload rockspecs/luatest-0.1-1.rockspec --api-key=$LUAROCKS_KEY
-```
+### Prepare the PR
+
+1. Update `CHANGELOG.md` with the release version and date in
+   `v0.4 - YYYY-MM-DD` format.
+2. Generate the release rockspec from the development rockspec, explicitly
+   setting the source tag:
+
+   ```bash
+   luarocks new_version luatest-dev-1.rockspec 0.4 \
+     --tag v0.4 --dir rockspecs
+   luarocks lint rockspecs/luatest-0.4-1.rockspec
+   ```
+
+3. Check that the generated rockspec has `version = "0.4-1"`,
+   `source.tag = "v0.4"`, and dependencies matching `luatest-dev-1.rockspec`.
+   Leave historical release rockspecs unchanged.
+4. Include the changelog and release rockspec in the PR. Wait for the tests
+   and coverage checks to pass, then merge.
+
+### Publish the release
+
+1. Update local `main` and confirm that the working tree is clean:
+
+   ```bash
+   git switch main
+   git pull --ff-only
+   git status --short
+   ```
+
+2. Create an annotated tag on the merged release commit and push it:
+
+   ```bash
+   git tag -a v0.4 -m "0.4"
+   git push origin v0.4
+   ```
+
+3. Install the release rockspec into a fresh tree for each CI-tested Lua
+   version, currently 5.4 and 5.5. Run this example once for each version,
+   changing `--lua-version` accordingly:
+
+   ```bash
+   release_tree="$(mktemp -d)"
+   luarocks --lua-version=5.5 --tree="$release_tree" \
+     install rockspecs/luatest-0.4-1.rockspec
+   "$release_tree/bin/luatest" --help
+   ```
+
+   Use `luarocks install`, not `luarocks make`, to verify that LuaRocks can
+   fetch and install the tagged source. Run the installed CLI against a
+   small test suite in a separate project. Do not run this smoke test from
+   the luatest checkout, where local modules take precedence over installed
+   modules.
+
+4. With `LUAROCKS_KEY` set in the environment, upload the release rockspec.
+   This command also builds the source rock locally:
+
+   ```bash
+   luarocks upload rockspecs/luatest-0.4-1.rockspec \
+     --api-key="$LUAROCKS_KEY"
+   ```
+
+5. Verify the published package using another fresh tree for each tested
+   Lua version, then repeat the smoke test in the separate project:
+
+   ```bash
+   release_tree="$(mktemp -d)"
+   luarocks --lua-version=5.5 --tree="$release_tree" install luatest 0.4-1
+   "$release_tree/bin/luatest" --help
+   ```
+
+Do not move a published release tag. For a packaging-only correction, add a
+new rockspec revision, such as `0.4-2`, using the same source tag. For a
+source-code correction, make a new release with a new tag.
